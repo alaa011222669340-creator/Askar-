@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز كهربا عسكر - إدارة العملاء</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #121216;
+      --panel-2: #191920;
+      --gold: #d4af37;
+      --gold-bright: #f3d263;
+      --line: #2b2b35;
+      --text: #f4f4f6;
+      --muted: #9ea0ab;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .app { max-width: 1240px; margin: 0 auto; }
+
+    .topbar {
+      background: linear-gradient(135deg, #17171d 0%, #0d0d10 100%);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 { margin: 0; font-size: 21px; color: var(--gold); }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .status-pill {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .val { font-size: 20px; font-weight: 800; color: var(--gold-bright); margin-top: 4px; }
+
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 15px; color: var(--gold); font-weight: 700; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    .combo { display: flex; gap: 6px; }
+    .combo select, .combo input { flex: 1; min-width: 0; }
+
+    input, select, textarea, button {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    textarea { grid-column: 1 / -1; min-height: 68px; resize: vertical; }
+
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    button, a.btn-link { cursor: pointer; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line); padding: 10px 12px; font-size: 14px; }
+
+    .btn-gold { background: var(--gold); color: #09090b; border-color: var(--gold); }
+    .btn-ghost { background: transparent; color: var(--gold); border-color: var(--gold); }
+    .btn-wa { background: rgba(37, 211, 102, 0.16); color: #86efac; border-color: rgba(37, 211, 102, 0.55); }
+    .btn-danger { background: transparent; color: #fca5a5; border-color: rgba(239,68,68,.5); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
+    .toolbar .filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .toolbar input { min-width: 220px; flex: 1; max-width: 380px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+    th { color: var(--gold); white-space: nowrap; background: #14141a; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--line); }
+    .badge-done { color: #86efac; border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
+    .badge-open { color: #fde68a; border-color: rgba(212,175,55,.45); background: rgba(212,175,55,.12); }
+
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
+    .hidden { display: none; }
+    .msg { font-size: 12px; color: var(--gold-bright); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>مركز الحاج محمد عسكر وأولاده</h1>
+        <p>إدارة العملاء والأعطال — حفظ تلقائي محلي + واتساب مباشر</p>
+      </div>
+      <div class="status-pill" id="savePill">● محفوظ محليًا على الجهاز</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">إجمالي العملاء</div><div class="val" id="statCount">0</div></div>
+      <div class="stat"><div class="label">قيد العمل</div><div class="val" id="statOpen">0</div></div>
+      <div class="stat"><div class="label">تم التسليم</div><div class="val" id="statDone">0</div></div>
+      <div class="stat"><div class="label">إجمالي الحساب (ج.م)</div><div class="val" id="statTotal">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="formTitle">إضافة سجل عميل جديد</h2>
+        <button type="button" class="btn-ghost btn-sm" id="manageListsBtn">إدارة القوائم السريعة</button>
+      </div>
+
+      <form id="customerForm">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="field"><label>اسم العميل *</label><input type="text" id="name" required /></div>
+          <div class="field"><label>رقم واتساب / موبايل</label><input type="text" id="phone" placeholder="01012345678" /></div>
+          <div class="field">
+            <label>نوع العربية</label>
+            <div class="combo"><select id="carSelect"></select><input type="text" id="carCustom" placeholder="أو اكتب موديل" /></div>
+          </div>
+          <div class="field">
+            <label>العطل / المنظومة</label>
+            <div class="combo"><select id="faultSelect"></select><input type="text" id="faultCustom" placeholder="أو كود OBD" /></div>
+          </div>
+          <div class="field">
+            <label>مهندس الفحص</label>
+            <div class="combo"><select id="engineerSelect"></select><input type="text" id="engineerCustom" placeholder="أو اكتب اسم" /></div>
+          </div>
+          <div class="field">
+            <label>الفني المسؤول</label>
+            <div class="combo"><select id="techSelect"></select><input type="text" id="techCustom" placeholder="أو اكتب اسم" /></div>
+          </div>
+          <div class="field"><label>التكلفة (ج.م)</label><input type="number" id="cost" min="0" step="any" /></div>
+          <div class="field">
+            <label>الحالة</label>
+            <select id="status">
+              <option value="قيد العمل">قيد العمل</option>
+              <option value="تم التسليم">تم التسليم</option>
+            </select>
+          </div>
+          <textarea id="notes" placeholder="تفاصيل الفحص، الضفيرة، الكنترول، أو ملاحظات التسليم"></textarea>
+        </div>
+
+        <div class="btns">
+          <button type="submit" class="btn-gold" id="submitBtn">حفظ تلقائي في السجل</button>
+          <a class="btn-link btn-wa" id="formWaLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer">إرسال واتساب للعميل</a>
+          <button type="button" class="btn-ghost hidden" id="cancelBtn">إلغاء التعديل</button>
+          <button type="button" class="btn-ghost" id="exportBtn">تصدير JSON</button>
+          <button type="button" class="btn-ghost" id="importBtn">استيراد JSON</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" />
+          <span class="msg" id="uiMsg"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="card hidden" id="listsCard">
+      <h2 class="card-title">إضافة عناصر جديدة للقوائم السريعة</h2>
+      <div class="form-grid">
+        <div class="field"><label>نوع عربية</label><div class="combo"><input type="text" id="newCar" /><button type="button" class="btn-gold btn-sm" onclick="addListItem('cars','newCar')">إضافة</button></div></div>
+        <div class="field"><label>عطل</label><div class="combo"><input type="text" id="newFault" /><button type="button" class="btn-gold btn-sm" onclick="addListItem('faults','newFault')">إضافة</button></div></div>
+        <div class="field"><label>مهندس فحص</label><div class="combo"><input type="text" id="newEngineer" /><button type="button" class="btn-gold btn-sm" onclick="addListItem('engineers','newEngineer')">إضافة</button></div></div>
+        <div class="field"><label>فني مسؤول</label><div class="combo"><input type="text" id="newTech" /><button type="button" class="btn-gold btn-sm" onclick="addListItem('techs','newTech')">إضافة</button></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="بحث بالاسم، الموبايل، العربية، العطل، المهندس، الفني..." />
+          <select id="statusFilter">
+            <option value="all">كل الحالات</option>
+            <option value="قيد العمل">قيد العمل</option>
+            <option value="تم التسليم">تم التسليم</option>
+          </select>
+        </div>
+        <button type="button" class="btn-danger btn-sm" id="clearAllBtn">مسح سجل المتصفح</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th><th>العميل</th><th>العربية</th><th>العطل</th>
+              <th>مهندس الفحص</th><th>الفني المسؤول</th><th>الحالة</th><th>الحساب</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RECORDS_KEY = "askar_centre_records_v4";
+    const LISTS_KEY = "askar_centre_lists_v4";
+    const DEFAULT_LISTS = {
+      cars: ["نيسان قشقاي", "هيونداي توسان", "كيا سبورتاج", "تويوتا كورولا", "مرسيدس C180", "شيفروليه أوبترا"],
+      faults: ["كشف أعطال OBD شامل", "عطل ABS / ESP", "عطل باور EPS", "ضفيرة / قفلة كهرباء", "كنترول / برمجة", "مارش / دينامو / بطارية"],
+      engineers: ["م/ عسكر", "م/ أحمد", "م/ كريم"],
+      techs: ["أسطى محمود", "أسطى حسام", "أسطى إسلام", "أسطى مصطفى"]
+    };
+
+    const el = id => document.getElementById(id);
+    const memoryStore = {};
+    let records = loadJson(RECORDS_KEY, []);
+    let lists = loadJson(LISTS_KEY, DEFAULT_LISTS);
+    let armedClear = false;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = window.localStorage ? localStorage.getItem(key) : memoryStore[key];
+        const parsed = raw ? JSON.parse(raw) : fallback;
+        return parsed ?? fallback;
+      } catch {
+        return memoryStore[key] ? JSON.parse(memoryStore[key]) : fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      const raw = JSON.stringify(val);
+      memoryStore[key] = raw;
+      try { if (window.localStorage) localStorage.setItem(key, raw); } catch {}
+    }
+
+    function setMsg(text) { el("uiMsg").textContent = text || ""; }
+
+    function saveRecords() {
+      saveJson(RECORDS_KEY, records);
+      const t = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      el("savePill").textContent = `● حفظ تلقائي (${t})`;
+    }
+
+    function esc(v) {
+      return String(v || "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    function fillSelect(selectId, items, placeholder) {
+      const sel = el(selectId);
+      const current = sel.value;
+      sel.innerHTML = `<option value="">${placeholder}</option>` + items.map(i => `<option value="${esc(i)}">${esc(i)}</option>`).join("");
+      if (items.includes(current)) sel.value = current;
+    }
+
+    function renderLists() {
+      fillSelect("carSelect", lists.cars, "اختر العربية");
+      fillSelect("faultSelect", lists.faults, "اختر العطل");
+      fillSelect("engineerSelect", lists.engineers, "اختر المهندس");
+      fillSelect("techSelect", lists.techs, "اختر الفني");
+    }
+
+    window.addListItem = function(group, inputId) {
+      const val = el(inputId).value.trim();
+      if (!val) return;
+      if (!lists[group].includes(val)) {
+        lists[group].unshift(val);
+        saveJson(LISTS_KEY, lists);
+        renderLists();
+      }
+      el(inputId).value = "";
+      setMsg("تمت الإضافة للقائمة");
+    };
+
+    function normalizeEgyptPhone(raw) {
+      const d = String(raw || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (d.startsWith("20")) return d;
+      if (d.startsWith("0")) return "2" + d;
+      return "20" + d;
+    }
+
+    function buildWaUrl(r) {
+      const lines = [
+        "*مركز الحاج محمد عسكر وأولاده*",
+        "تقرير فحص ومتابعة سيارة",
+        `العميل: ${r.name || "-"}`,
+        `العربية: ${r.car || "-"}`,
+        `العطل: ${r.fault || "-"}`,
+        `مهندس الفحص: ${r.engineer || "-"}`,
+        `الفني المسؤول: ${r.tech || "-"}`,
+        `الحالة: ${r.status || "قيد العمل"}`,
+        `الحساب: ${Number(r.cost || 0).toLocaleString("ar-EG")} ج.م`,
+        r.notes ? `ملاحظات: ${r.notes}` : ""
+      ].filter(Boolean).join("\n");
+      const phone = normalizeEgyptPhone(r.phone);
+      return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines)}` : `https://wa.me/?text=${encodeURIComponent(lines)}`;
+    }
+
+    function getFormPayload() {
+      return {
+        name: el("name").value.trim(),
+        phone: el("phone").value.trim(),
+        car: el("carCustom").value.trim() || el("carSelect").value,
+        fault: el("faultCustom").value.trim() || el("faultSelect").value,
+        engineer: el("engineerCustom").value.trim() || el("engineerSelect").value,
+        tech: el("techCustom").value.trim() || el("techSelect").value,
+        cost: Number(el("cost").value) || 0,
+        status: el("status").value,
+        notes: el("notes").value.trim()
+      };
+    }
+
+    function syncFormWaLink() {
+      el("formWaLink").href = buildWaUrl(getFormPayload());
+    }
+
+    function updateStats() {
+      el("statCount").textContent = records.length;
+      el("statOpen").textContent = records.filter(r => r.status === "قيد العمل").length;
+      el("statDone").textContent = records.filter(r => r.status === "تم التسليم").length;
+      el("statTotal").textContent = records.reduce((s, r) => s + (Number(r.cost) || 0), 0).toLocaleString("ar-EG");
+    }
+
+    function render() {
+      updateStats();
+      syncFormWaLink();
+      const q = el("searchInput").value.trim().toLowerCase();
+      const sf = el("statusFilter").value;
+      const list = records.filter(r => (sf === "all" || r.status === sf) && (!q || [r.name, r.phone, r.car, r.fault, r.engineer, r.tech, r.notes, r.date].some(x => String(x || "").toLowerCase().includes(q))));
+
+      if (!list.length) {
+        el("tbody").innerHTML = `<tr><td colspan="9" class="empty">لا توجد سجلات</td></tr>`;
+        return;
+      }
+
+      el("tbody").innerHTML = list.map(r => `
+        <tr>
+          <td style="white-space:nowrap;">${esc(r.date)}</td>
+          <td><strong>${esc(r.name)}</strong><br><span style="color:var(--muted);font-size:12px;">${esc(r.phone)}</span></td>
+          <td>${esc(r.car)}</td><td>${esc(r.fault)}</td><td>${esc(r.engineer)}</td><td>${esc(r.tech)}</td>
+          <td><span class="badge ${r.status === "تم التسليم" ? "badge-done" : "badge-open"}">${esc(r.status)}</span></td>
+          <td>${Number(r.cost || 0).toLocaleString("ar-EG")}</td>
+          <td style="white-space:nowrap;">
+            <a class="btn-link btn-wa btn-sm" href="${buildWaUrl(r)}" target="_blank" rel="noopener noreferrer">واتساب</a>
+            <button type="button" class="btn-ghost btn-sm" onclick="editRow('${r.id}')">تعديل</button>
+            <button type="button" class="btn-danger btn-sm" onclick="delRow('${r.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function resetForm() {
+      el("customerForm").reset();
+      el("editId").value = "";
+      el("formTitle").textContent = "إضافة سجل عميل جديد";
+      el("submitBtn").textContent = "حفظ تلقائي في السجل";
+      el("cancelBtn").classList.add("hidden");
+      syncFormWaLink();
+    }
+
+    el("customerForm").addEventListener("input", syncFormWaLink);
+    el("customerForm").addEventListener("change", syncFormWaLink);
+
+    el("customerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const payload = getFormPayload();
+      if (!payload.name) return;
+      const editId = el("editId").value;
+      if (editId) {
+        records = records.map(r => r.id === editId ? { ...r, ...payload } : r);
+        setMsg("تم تحديث السجل");
+      } else {
+        records.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toLocaleDateString("ar-EG"), ...payload });
+        setMsg("تم الحفظ تلقائيًا");
+      }
+      saveRecords();
+      resetForm();
+      render();
+    });
+
+    window.editRow = function(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      el("editId").value = r.id;
+      el("name").value = r.name || "";
+      el("phone").value = r.phone || "";
+      el("carSelect").value = lists.cars.includes(r.car) ? r.car : "";
+      el("carCustom").value = lists.cars.includes(r.car) ? "" : (r.car || "");
+      el("faultSelect").value = lists.faults.includes(r.fault) ? r.fault : "";
+      el("faultCustom").value = lists.faults.includes(r.fault) ? "" : (r.fault || "");
+      el("engineerSelect").value = lists.engineers.includes(r.engineer) ? r.engineer : "";
+      el("engineerCustom").value = lists.engineers.includes(r.engineer) ? "" : (r.engineer || "");
+      el("techSelect").value = lists.techs.includes(r.tech) ? r.tech : "";
+      el("techCustom").value = lists.techs.includes(r.tech) ? "" : (r.tech || "");
+      el("cost").value = r.cost || "";
+      el("status").value = r.status || "قيد العمل";
+      el("notes").value = r.notes || "";
+      el("formTitle").textContent = "تعديل سجل العميل";
+      el("submitBtn").textContent = "حفظ التعديل";
+      el("cancelBtn").classList.remove("hidden");
+      syncFormWaLink();
+    };
+
+    window.delRow = function(id) {
+      records = records.filter(x => x.id !== id);
+      saveRecords();
+      render();
+      setMsg("تم حذف السجل");
+    };
+
+    el("cancelBtn").addEventListener("click", resetForm);
+    el("manageListsBtn").addEventListener("click", () => el("listsCard").classList.toggle("hidden"));
+    el("searchInput").addEventListener("input", render);
+    el("statusFilter").addEventListener("change", render);
+
+    el("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ records, lists }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `askar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setMsg("تم تصدير النسخة");
+    });
+
+    el("importBtn").addEventListener("click", () => el("importFile").click());
+    el("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) records = parsed;
+          else if (parsed && Array.isArray(parsed.records)) {
+            records = parsed.records;
+            if (parsed.lists) { lists = { ...DEFAULT_LISTS, ...parsed.lists }; saveJson(LISTS_KEY, lists); renderLists(); }
+          }
+          saveRecords();
+          render();
+          setMsg("تم الاستيراد");
+        } catch { setMsg("ملف غير صالح"); }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    el("clearAllBtn").addEventListener("click", () => {
+      if (!armedClear) {
+        armedClear = true;
+        el("clearAllBtn").textContent = "اضغط مرة أخرى للتأكيد";
+        setTimeout(() => { armedClear = false; el("clearAllBtn").textContent = "مسح سجل المتصفح"; }, 4000);
+        return;
+      }
+      armedClear = false;
+      el("clearAllBtn").textContent = "مسح سجل المتصفح";
+      records = [];
+      saveRecords();
+      render();
+      setMsg("تم مسح السجل");
+    });
+
+    renderLists();
+    render();
+  </script>
+</body>
+</html>
